@@ -1,0 +1,16 @@
+@import "tailwindcss";
+html{scroll-behavior:smooth} body{font-family:Manrope,system-ui,sans-serif;background:#f5f8fa;color:#0b2545}
+section{scroll-margin-top:5rem}
+.btn{@apply inline-flex items-center gap-2 rounded-full px-6 py-3 font-semibold transition hover:-translate-y-0.5 active:scale-95 disabled:opacity-50;}
+.primary{@apply bg-[#0b2545] text-white;} .ghost{@apply border border-slate-300 bg-white;}
+.panel{@apply rounded-3xl border border-slate-200 bg-white p-6 md:p-8 shadow-sm;}
+.input{@apply mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-100;}
+.hero{background:linear-gradient(120deg,#0b2545,#13656b,#1d4e89,#0b2545);background-size:300% 300%;animation:drift 14s ease infinite}
+@keyframes drift{50%{background-position:100% 50%}}
+@media(prefers-reduced-motion:reduce){.hero{animation:none}}
+.dark body{background:#07172b;color:#e8f1f5}
+.dark .panel,.dark .ghost,.dark .input,.dark nav{background:#0f2440;border-color:#2b4566;color:#e8f1f5}
+.dark .input[readonly]{background:#1b3352!important}
+.dark .primary{background:#13857a}
+.dark .text-slate-500,.dark .text-slate-600{color:#a9bdd0}
+.dark .bg-amber-50,.dark .bg-sky-50,.dark .bg-red-50{color:#0b2545}
