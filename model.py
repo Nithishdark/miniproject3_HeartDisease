@@ -12,73 +12,76 @@ from sklearn.preprocessing import StandardScaler, OneHotEncoder
 
 class Model:
     def __init__(self,path):
-        df=pd.read_csv(path)
-        # print(df.info())
-        # print(df.describe())
+        try:
+            df=pd.read_csv(path)
+            # print(df.info())
+            # print(df.describe())
 
-     #data preprocessing/cleaning
-        #there are probably no outliers
-        #there are null values
+         #data preprocessing/cleaning
+            #there are probably no outliers
+            #there are null values
 
-        #"cigperday" column is related to "currentsmoker"
-        #the idea is if not a smoker their cig count is zero and smokers are given median
-        df.loc[df['currentSmoker'] == 0, 'cigsPerDay'] = 0 # Step 1: Assign 0 to non-smokers
-        smoker_median = df.loc[# Step 2: Calculate median among smokers
-            df['currentSmoker'] == 1,
-            'cigsPerDay'
-        ].median()
-        df.loc[ # Step 3: Fill missing values among smokers
-            (df['currentSmoker'] == 1) & (df['cigsPerDay'].isna()),
-            'cigsPerDay'
-        ] = smoker_median
-
-
-     #separating input and target features
-        self.X=df.drop("Heart_ stroke",axis=1)
-        self.y=df["Heart_ stroke"]
+            #"cigperday" column is related to "currentsmoker"
+            #the idea is if not a smoker their cig count is zero and smokers are given median
+            df.loc[df['currentSmoker'] == 0, 'cigsPerDay'] = 0 # Step 1: Assign 0 to non-smokers
+            smoker_median = df.loc[# Step 2: Calculate median among smokers
+                df['currentSmoker'] == 1,
+                'cigsPerDay'
+            ].median()
+            df.loc[ # Step 3: Fill missing values among smokers
+                (df['currentSmoker'] == 1) & (df['cigsPerDay'].isna()),
+                'cigsPerDay'
+            ] = smoker_median
 
 
-     # Define column groups
-        # we are separating columns according to their datatypes
-        self.numeric_cols = [
-            'age', 'cigsPerDay', 'totChol',
-            'sysBP', 'diaBP', 'BMI',
-            'heartRate', 'glucose'
-        ]
-        self.binary_cols = [
-            'currentSmoker', 'BPMeds',
-            'prevalentHyp', 'diabetes'
-        ]
-        self.categorical_cols = [
-            'Gender', 'education', 'prevalentStroke'
-        ]
+         #separating input and target features
+            self.X=df.drop("Heart_ stroke",axis=1)
+            self.y=df["Heart_ stroke"]
 
 
-     #preprocessing of those columns
-        # Numerical preprocessing
-        # iam going to insert null vals with median and perform scaling()
-        self.numeric_pipeline = Pipeline([
-            ('imputer', SimpleImputer(strategy='median')),
-            ('scaler', StandardScaler())
-        ])
-        # Categorical preprocessing
-        # i go with filling missing values with unknown , i dont want to use most_frequent to preserve dataquality
-        self.categorical_pipeline = Pipeline([
-            ('imputer', SimpleImputer(
-                strategy='constant',
-                fill_value='Unknown'
-            )),
-            ('encoder', OneHotEncoder(handle_unknown='ignore'))
-        ])
+         # Define column groups
+            # we are separating columns according to their datatypes
+            self.numeric_cols = [
+                'age', 'cigsPerDay', 'totChol',
+                'sysBP', 'diaBP', 'BMI',
+                'heartRate', 'glucose'
+            ]
+            self.binary_cols = [
+                'currentSmoker', 'BPMeds',
+                'prevalentHyp', 'diabetes'
+            ]
+            self.categorical_cols = [
+                'Gender', 'education', 'prevalentStroke'
+            ]
 
 
-     # Combine preprocessing
-        self.preprocessor = ColumnTransformer([
-            ('num', self.numeric_pipeline, self.numeric_cols),
-            ('bin', SimpleImputer(strategy='most_frequent'), self.binary_cols),
-            ('cat', self.categorical_pipeline, self.categorical_cols)
-        ])
+         #preprocessing of those columns
+            # Numerical preprocessing
+            # iam going to insert null vals with median and perform scaling()
+            self.numeric_pipeline = Pipeline([
+                ('imputer', SimpleImputer(strategy='median')),
+                ('scaler', StandardScaler())
+            ])
+            # Categorical preprocessing
+            # i go with filling missing values with unknown , i dont want to use most_frequent to preserve dataquality
+            self.categorical_pipeline = Pipeline([
+                ('imputer', SimpleImputer(
+                    strategy='constant',
+                    fill_value='Unknown'
+                )),
+                ('encoder', OneHotEncoder(handle_unknown='ignore'))
+            ])
 
+
+         # Combine preprocessing
+            self.preprocessor = ColumnTransformer([
+                ('num', self.numeric_pipeline, self.numeric_cols),
+                ('bin', SimpleImputer(strategy='most_frequent'), self.binary_cols),
+                ('cat', self.categorical_pipeline, self.categorical_cols)
+            ])
+        except Exception as e:
+            er_type, er_msg, er_lineno = sys.exc_info()
+            print(f"Error is from : {er_lineno.tb_lineno} : due to : {er_type} : Reason : {er_msg}")
 
     def training(self):
         try:
